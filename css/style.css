@@ -703,3 +703,187 @@ button { -webkit-tap-highlight-color:transparent; }
 .bts-empty { color:#aab6df; font:12px Inter,sans-serif; }
 @media(max-width:900px) { .bts-card { flex-basis:clamp(245px,42vw,330px); } .bts-media { height:205px; } }
 @media(max-width:650px) { .bts-section { padding:54px 0; } .bts-card { flex-basis:78vw; border-radius:16px; } .bts-media { height:205px; } .bts-track { gap:13px; } .bts-toolbar { font-size:7px; } }
+
+
+
+
+/* ==========================================
+   HOC BTS - 3D COVERFLOW CAROUSEL
+   Matching Photos / Videos / Meta Ads
+========================================== */
+
+.bts-section {
+  padding: 78px 0;
+}
+
+#bts-viewport {
+  position: relative;
+  width: 100%;
+  height: 430px;
+  min-height: 430px;
+  overflow: hidden;
+  perspective: 1400px;
+  touch-action: pan-y;
+  cursor: grab;
+  scroll-behavior: auto;
+}
+
+#bts-viewport:active {
+  cursor: grabbing;
+}
+
+#bts-track {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  transform-style: preserve-3d;
+}
+
+#bts-track .bts-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(470px, 58vw);
+  height: 370px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #7582d4;
+  border-radius: 20px;
+  background: #10173d;
+  box-shadow: 0 22px 55px #0009, 0 0 28px #6545ff22;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transform-origin: center center;
+  transition:
+    transform .62s cubic-bezier(.2,.75,.2,1),
+    opacity .48s ease,
+    filter .48s ease;
+  will-change: transform, opacity, filter;
+}
+
+#bts-track .bts-card-open {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+  text-align: left;
+  overflow: hidden;
+}
+
+#bts-track .bts-card-media {
+  position: relative;
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #080d2a;
+}
+
+#bts-track .bts-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(.98) brightness(.96);
+  pointer-events: none;
+  user-select: none;
+}
+
+#bts-track .bts-type-label {
+  position: absolute;
+  z-index: 3;
+  left: 13px;
+  bottom: 13px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: #080b2be8;
+  color: #fff;
+  font: 8px Inter;
+  letter-spacing: .1em;
+}
+
+#bts-track .bts-play-icon {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(130deg,#a12cff,#168fff);
+  color: white;
+  box-shadow: 0 8px 28px #0008;
+}
+
+#bts-track .bts-card-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 15px;
+  background: #0d1437;
+}
+
+#bts-track .bts-card-caption b {
+  color: #fff;
+  font: 600 11px Poppins;
+}
+
+#bts-track .bts-card-caption small {
+  color: #8998c8;
+  font: 8px Inter;
+  letter-spacing: .08em;
+}
+
+#bts-status {
+  color: #9ba8d2;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media(max-width:900px) {
+  #bts-viewport {
+    height: 390px;
+    min-height: 390px;
+  }
+
+  #bts-track .bts-card {
+    width: min(430px,66vw);
+    height: 340px;
+  }
+}
+
+@media(max-width:650px) {
+  .bts-section {
+    padding: 54px 0;
+  }
+
+  #bts-viewport {
+    height: 330px;
+    min-height: 330px;
+  }
+
+  #bts-track .bts-card {
+    width: min(76vw,330px);
+    height: 285px;
+    border-radius: 16px;
+  }
+
+  #bts-track .bts-card-caption {
+    padding: 9px 11px;
+  }
+
+  #bts-track .bts-card-caption b {
+    font-size: 10px;
+  }
+}
