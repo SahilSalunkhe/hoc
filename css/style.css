@@ -19,23 +19,7 @@
 @media(max-width:650px){.header .brand img{width:160px;height:54px}.brand img{width:160px;height:54px}.hero-visual{height:390px}.floating-chip{font-size:7px;padding:8px 9px}.chip-photography{top:38px;left:0}.chip-videography{top:105px;right:-4px}.chip-web{top:175px;left:-2px}.chip-events{bottom:100px;right:0}.chip-graphic{bottom:40px;left:0}.chip-content{top:5px;right:0}.chip-social{bottom:8px;right:4px}.done-work{padding:45px 0 60px}.done-grid{gap:9px}.done-card,.done-card img{min-height:170px;height:170px}.done-card h3{font-size:11px}.done-card span{font-size:6px}footer .brand img{width:160px;height:54px}footer>div{flex-wrap:wrap}}
 
 /* HOC logo, Drive gallery and portfolio additions */
-.brand-logo {
-  width: 180px;
-  min-width: 180px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  overflow: visible;
-  flex-shrink: 0;
-}
-
-.brand-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-}
+.brand-logo{width:205px;min-width:170px;height:54px;display:flex;align-items:center;overflow:hidden}
 .brand-logo img{display:block;width:100%;height:100%;object-fit:contain;object-position:left center}
 footer .brand-logo{height:56px}
 .chip-event{top:42px;right:36px;animation-delay:-.8s}
@@ -696,3 +680,26 @@ button { -webkit-tap-highlight-color:transparent; }
 .meta-ad-file[hidden] { display:none !important; }
 #meta-ads { scroll-margin-top: 90px; }
 @media(max-width:650px){ #meta-ads { scroll-margin-top:82px; } }
+
+
+/* HOC BTS mixed-media horizontal carousel — uses the existing public photo/video Drive folders. */
+.bts-section { padding: 78px 0; }
+.bts-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:8px 0 16px; color:#8794c4; font:8px Inter,sans-serif; letter-spacing:.14em; }
+.bts-controls { display:flex; gap:9px; }
+.bts-viewport { width:100%; overflow-x:auto; overflow-y:hidden; scroll-behavior:smooth; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; cursor:grab; }
+.bts-viewport:active { cursor:grabbing; }
+.bts-viewport::-webkit-scrollbar { display:none; }
+.bts-track { display:flex; align-items:stretch; gap:18px; width:max-content; min-width:100%; padding:2px 2px 18px; }
+.bts-card { position:relative; display:flex; flex:0 0 clamp(250px,30vw,350px); flex-direction:column; overflow:hidden; padding:0; text-align:left; border:1px solid rgba(117,130,212,.48); border-radius:18px; background:linear-gradient(145deg,#121a43,#0b1030); box-shadow:0 18px 42px rgba(0,0,0,.24); scroll-snap-align:start; color:#fff; cursor:pointer; transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+.bts-card:hover { transform:translateY(-5px); border-color:#8c68ff; box-shadow:0 22px 46px rgba(57,38,130,.28); }
+.bts-media { position:relative; display:block; height:220px; overflow:hidden; background:#080d2a; }
+.bts-media img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .5s ease; }
+.bts-card:hover .bts-media img { transform:scale(1.045); }
+.bts-play { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:48px; height:48px; border:1px solid rgba(255,255,255,.55); border-radius:50%; background:rgba(12,16,48,.72); color:#fff; font-size:17px; backdrop-filter:blur(8px); }
+.bts-kind { position:absolute; left:12px; bottom:12px; padding:7px 10px; border:1px solid rgba(255,255,255,.16); border-radius:999px; background:rgba(8,12,38,.82); color:#dbe4ff; font:700 8px Inter,sans-serif; letter-spacing:.1em; }
+.bts-caption { display:flex; flex-direction:column; gap:5px; padding:13px 15px 15px; }
+.bts-caption b { overflow:hidden; color:#fff; font:600 12px Poppins,sans-serif; text-overflow:ellipsis; white-space:nowrap; }
+.bts-caption small { color:#8998c8; font:8px Inter,sans-serif; letter-spacing:.08em; }
+.bts-empty { color:#aab6df; font:12px Inter,sans-serif; }
+@media(max-width:900px) { .bts-card { flex-basis:clamp(245px,42vw,330px); } .bts-media { height:205px; } }
+@media(max-width:650px) { .bts-section { padding:54px 0; } .bts-card { flex-basis:78vw; border-radius:16px; } .bts-media { height:205px; } .bts-track { gap:13px; } .bts-toolbar { font-size:7px; } }
