@@ -563,6 +563,10 @@
                 </span>
 
               </div>
+              <div class="bts-card-caption">
+  <b>${isVideo ? 'BEHIND THE SCENES VIDEO' : 'BEHIND THE SCENES PHOTO'}</b>
+  <small>${esc(date)}</small>
+</div>
 
             
           </article>
