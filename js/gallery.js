@@ -9,7 +9,7 @@
     photos: { offset: 0, loading: false, hasMore: true, items: [], active: 0 },
     videos: { offset: 0, loading: false, hasMore: true, items: [], active: 0 },
     metaads: { offset: 0, loading: false, hasMore: true, items: [], active: 0 },
-    bts: { loading: false, items: [] }
+    bts: { loading: false, items: [], active: 0 }
   };
 
   const $ = id => document.getElementById(id);
@@ -211,9 +211,10 @@
         </span>
 
         <span class="meta-ad-caption">
-  <b>META ADS PERFORMANCE</b>
-  <small>${esc(file.createdLabel || 'HOC CAMPAIGN REPORT')}</small>
-</span>
+          <b>META ADS PERFORMANCE</b>
+          <small>${esc(file.createdLabel || 'HOC CAMPAIGN REPORT')}</small>
+        </span>
+      </button>
     `;
   }
 
@@ -461,11 +462,83 @@
   }
 
   // ==========================================
-  // BTS GOOGLE DRIVE GALLERY
+  // BTS GOOGLE DRIVE GALLERY - 3D COVERFLOW
   // ==========================================
 
   const btsViewport = $('bts-viewport');
   const btsTrack = $('bts-track');
+
+  function refreshBTSCarousel() {
+    if (!btsViewport || !btsTrack) return;
+
+    const cards = Array.from(btsTrack.querySelectorAll('.bts-card'));
+    const count = cards.length;
+
+    if (!count) return;
+
+    state.bts.active =
+      ((state.bts.active % count) + count) % count;
+
+    const activeIndex = state.bts.active;
+
+    const sideShift = Math.min(
+      205,
+      Math.max(145, btsViewport.clientWidth * 0.17)
+    );
+
+    cards.forEach((card, index) => {
+      let relative = (index - activeIndex + count) % count;
+
+      if (relative > count / 2) relative -= count;
+
+      const isActive = relative === 0;
+      const isNeighbour = Math.abs(relative) === 1;
+      const isVisible = isActive || isNeighbour;
+
+      card.style.visibility = isVisible ? 'visible' : 'hidden';
+      card.style.pointerEvents = isVisible ? 'auto' : 'none';
+      card.style.zIndex = isActive ? '5' : '2';
+
+      card.style.opacity = isActive
+        ? '1'
+        : (isNeighbour ? '0.48' : '0');
+
+      card.style.filter = isActive
+        ? 'blur(0px) brightness(1)'
+        : 'blur(2.5px) brightness(.68)';
+
+      card.style.transform = isActive
+        ? 'translate(-50%, -50%) translateX(0) rotateY(0deg) scale(1)'
+        : `translate(-50%, -50%) translateX(${relative * sideShift}px) rotateY(${relative * -17}deg) scale(.78)`;
+
+      card.setAttribute('aria-hidden', isVisible ? 'false' : 'true');
+      card.classList.toggle('is-active', isActive);
+      card.classList.toggle('is-neighbour', isNeighbour);
+
+      const button = card.querySelector('.bts-card-open');
+
+      if (button) {
+        button.tabIndex = isVisible ? 0 : -1;
+        button.setAttribute(
+          'aria-label',
+          isActive
+            ? 'Open behind-the-scenes media'
+            : 'Show this behind-the-scenes media'
+        );
+      }
+    });
+  }
+
+  function moveBTS(direction) {
+    const count = state.bts.items.length;
+
+    if (count < 2) return;
+
+    state.bts.active =
+      (state.bts.active + direction + count) % count;
+
+    refreshBTSCarousel();
+  }
 
   async function loadBTS() {
     if (!configured || !btsTrack) {
@@ -494,6 +567,7 @@
         : [];
 
       state.bts.items = files;
+      state.bts.active = 0;
 
       if (!files.length) {
         btsTrack.innerHTML = '';
@@ -526,8 +600,10 @@
           file.createdLabel || 'HOUSE OF CREATORS';
 
         return `
-          <article class="bts-card">
-
+          <article
+            class="bts-card"
+            data-carousel-index="${index}"
+          >
             <button
               class="bts-card-open"
               type="button"
@@ -535,21 +611,19 @@
               data-bts-full="${esc(full)}"
               data-bts-preview="${esc(preview)}"
               data-bts-title="${esc(title)}"
-              aria-label="Open ${esc(title)}"
+              aria-label="Open behind-the-scenes media"
             >
-
-              <div class="bts-card-media">
-
+              <span class="bts-card-media">
                 ${
                   thumbnail
                     ? `<img
                         src="${esc(thumbnail)}"
-                        alt="${esc(title)}"
+                        alt="${esc(isVideo ? 'Behind the scenes video' : 'Behind the scenes photo')}"
                         loading="lazy"
                         draggable="false"
                         onerror="this.style.display='none'"
                       >`
-                    : '<div class="bts-media-placeholder">HOC</div>'
+                    : '<span class="bts-media-placeholder">HOC</span>'
                 }
 
                 ${
@@ -561,19 +635,20 @@
                 <span class="bts-type-label">
                   ${isVideo ? 'VIDEO' : 'PHOTO'} / BEHIND THE SCENES
                 </span>
+              </span>
 
-              </div>
-              <div class="bts-card-caption">
-  <b>${isVideo ? 'BEHIND THE SCENES VIDEO' : 'BEHIND THE SCENES PHOTO'}</b>
-  <small>${esc(date)}</small>
-</div>
-
-            
+              <span class="bts-card-caption">
+                <b>${isVideo ? 'BEHIND THE SCENES VIDEO' : 'BEHIND THE SCENES PHOTO'}</b>
+                <small>${esc(date)}</small>
+              </span>
+            </button>
           </article>
         `;
       }).join('');
 
       setBTSStatus('');
+
+      refreshBTSCarousel();
 
       window.HOCGalleryUI?.observeReveals(btsTrack);
 
@@ -592,10 +667,25 @@
   // BTS IMAGE / VIDEO OPENING
   // ==========================================
 
+  // Side card click: bring it to the centre.
+  // Centre card click: open its image or video.
+
   btsTrack?.addEventListener('click', event => {
     const button = event.target.closest('.bts-card-open');
 
     if (!button) return;
+
+    const card = button.closest('.bts-card');
+
+    if (!card) return;
+
+    const index = Number(card.dataset.carouselIndex || 0);
+
+    if (index !== state.bts.active) {
+      state.bts.active = index;
+      refreshBTSCarousel();
+      return;
+    }
 
     const type = button.dataset.btsType;
 
@@ -617,25 +707,8 @@
   });
 
   // ==========================================
-  // BTS HORIZONTAL SLIDER CONTROLS
+  // BTS PREVIOUS / NEXT CONTROLS
   // ==========================================
-
-  function moveBTS(direction) {
-    if (!btsViewport) return;
-
-    const firstCard = btsTrack?.querySelector('.bts-card');
-
-    const cardWidth = firstCard
-      ? firstCard.getBoundingClientRect().width
-      : 320;
-
-    const gap = 18;
-
-    btsViewport.scrollBy({
-      left: direction * (cardWidth + gap),
-      behavior: 'smooth'
-    });
-  }
 
   $('bts-prev')?.addEventListener('click', () => {
     moveBTS(-1);
@@ -644,6 +717,65 @@
   $('bts-next')?.addEventListener('click', () => {
     moveBTS(1);
   });
+
+  // ==========================================
+  // BTS SWIPE SUPPORT
+  // ==========================================
+
+  if (btsViewport) {
+    let btsStartX = 0;
+    let btsStartY = 0;
+    let btsPointerId = null;
+    let btsSuppressClick = false;
+
+    btsViewport.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
+      }
+
+      btsStartX = event.clientX;
+      btsStartY = event.clientY;
+      btsPointerId = event.pointerId;
+
+      btsViewport.classList.add('is-dragging');
+    });
+
+    btsViewport.addEventListener('pointerup', event => {
+      if (btsPointerId !== event.pointerId) return;
+
+      const dx = event.clientX - btsStartX;
+      const dy = event.clientY - btsStartY;
+
+      btsPointerId = null;
+
+      btsViewport.classList.remove('is-dragging');
+
+      if (
+        Math.abs(dx) > 42 &&
+        Math.abs(dx) > Math.abs(dy) * 1.15
+      ) {
+        moveBTS(dx < 0 ? 1 : -1);
+
+        btsSuppressClick = true;
+
+        window.setTimeout(() => {
+          btsSuppressClick = false;
+        }, 220);
+      }
+    });
+
+    btsViewport.addEventListener('pointercancel', () => {
+      btsPointerId = null;
+      btsViewport.classList.remove('is-dragging');
+    });
+
+    btsViewport.addEventListener('click', event => {
+      if (btsSuppressClick) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+  }
 
   // ==========================================
   // ORIGINAL CAROUSEL NAVIGATION
@@ -770,6 +902,7 @@
     refreshCarousel('photos');
     refreshCarousel('videos');
     refreshCarousel('metaads');
+    refreshBTSCarousel();
   }, { passive: true });
 
   // ==========================================
@@ -779,8 +912,6 @@
   loadType('photos', true);
   loadType('videos', true);
   loadType('metaads', true);
-
-  // NEW BTS LOADING
   loadBTS();
 
   // ==========================================
@@ -792,10 +923,7 @@
       loadType('photos', true);
       loadType('videos', true);
       loadType('metaads', true);
-
-      // BTS AUTOMATIC REFRESH
       loadBTS();
-
     }, refreshEveryMs);
   }
 
