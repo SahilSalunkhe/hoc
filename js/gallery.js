@@ -564,13 +564,7 @@
 
               </div>
 
-              <div class="bts-card-caption">
-                <b>${esc(title)}</b>
-                <small>${esc(date)}</small>
-              </div>
-
-            </button>
-
+            
           </article>
         `;
       }).join('');
