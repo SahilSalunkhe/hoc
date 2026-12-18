@@ -10,6 +10,60 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* HOC video modal: optional browser fullscreen while retaining Google Drive playback. */
+    .video-modal .video-fullscreen {
+      position: absolute;
+      top: 18px;
+      right: 68px;
+      z-index: 20;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 50%;
+      color: #fff;
+      background: rgba(12,16,48,.82);
+      font-size: 23px;
+      line-height: 1;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+    }
+    .video-modal .video-fullscreen:hover { background: #6335d9; }
+    .video-modal:fullscreen,
+    .video-modal:-webkit-full-screen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      background: #000 !important;
+      z-index: 2147483647 !important;
+    }
+    .video-modal:fullscreen iframe,
+    .video-modal:-webkit-full-screen iframe {
+      display: block !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      max-width: none !important;
+      max-height: none !important;
+      border: 0 !important;
+    }
+    .video-modal:fullscreen .video-fullscreen,
+    .video-modal:-webkit-full-screen .video-fullscreen { top: 14px; right: 66px; }
+    @media (max-width: 650px) {
+      .video-modal .video-fullscreen { top: 14px; right: 62px; width: 38px; height: 38px; }
+    }
+  </style>
 </head>
 <body>
   <div class="page-glow glow-top"></div>
@@ -24,6 +78,7 @@
       <a href="#photos">Photos</a>
       <a href="#videos">Videos</a>
       <a href="#meta-ads">Meta Ads</a>
+      <a href="#bts">BTS</a>
       <a href="#projects">Projects</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -140,6 +195,26 @@
       <div class="gallery-foot"><span>PAID MEDIA / HOC</span><span>CAMPAIGN REPORTS & RESULTS</span></div>
     </section>
 
+
+    <section class="bts-section section-wrap" id="bts">
+      <div class="section-heading">
+        <div><p class="section-kicker">BEHIND THE SCENES</p><h2>Behind every<br><span>frame.</span></h2></div>
+        <p>A look at the people, process and moments behind our photoshoots, video productions and events.</p>
+      </div>
+      <div class="bts-toolbar">
+        <span>THE HOC CREATIVE PROCESS</span>
+        <div class="bts-controls">
+          <button class="slider-btn" id="bts-prev" type="button" aria-label="Previous behind the scenes items">←</button>
+          <button class="slider-btn" id="bts-next" type="button" aria-label="Next behind the scenes items">→</button>
+        </div>
+      </div>
+      <div class="bts-status gallery-status" id="bts-status" role="status">Loading behind-the-scenes photos and videos…</div>
+      <div class="bts-viewport" id="bts-viewport">
+        <div class="bts-track" id="bts-track" aria-live="polite"></div>
+      </div>
+      <div class="gallery-foot"><span>BEHIND THE FRAME / HOC</span><span>REAL MOMENTS · REAL PRODUCTION</span></div>
+    </section>
+
     <section class="projects section-wrap" id="projects">
       <div class="section-heading"><div><p class="section-kicker">SELECTED PROJECTS</p><h2>Work we've<br><span>created.</span></h2></div><p>Some of the brands, businesses and experiences HOC has worked with.</p></div>
       <div class="project-list">
@@ -183,9 +258,64 @@
   <footer><a class="brand brand-logo" href="#home" aria-label="House of Creators home"><img src="assets/hoc-logo.png" alt="House of Creators — Creative Media & Event Production"></a><span>© 2026 HOUSE OF CREATORS. ALL RIGHTS RESERVED.</span><div><a href="#photos">PHOTOS</a><a href="#videos">VIDEOS</a><a href="#meta-ads">META ADS</a><a href="#contact">CONTACT</a></div></footer>
 
   <div class="lightbox" aria-hidden="true"><button class="lightbox-close" aria-label="Close image">×</button><img src="" alt="Expanded gallery image"></div>
-  <div class="video-modal" aria-hidden="true"><button class="video-close" aria-label="Close video">×</button><iframe title="HOC video player" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>
+  <div class="video-modal" aria-hidden="true"><button class="video-fullscreen" type="button" aria-label="View video fullscreen" title="View fullscreen">⛶</button><button class="video-close" aria-label="Close video">×</button><iframe title="HOC video player" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen webkitallowfullscreen></iframe></div>
   <script src="js/config.js"></script>
   <script src="js/main.js"></script>
   <script src="js/gallery.js"></script>
+  <script>
+    // Fullscreen the existing Google Drive embed; playback and Drive hosting stay unchanged.
+    (() => {
+      const modal = document.querySelector('.video-modal');
+      const frame = modal && modal.querySelector('iframe');
+      const button = modal && modal.querySelector('.video-fullscreen');
+      if (!modal || !frame || !button) return;
+
+      const isFullscreen = () =>
+        document.fullscreenElement === modal ||
+        document.webkitFullscreenElement === modal ||
+        document.fullscreenElement === frame ||
+        document.webkitFullscreenElement === frame;
+
+      const updateButton = () => {
+        const active = isFullscreen();
+        button.textContent = active ? '⤢' : '⛶';
+        button.setAttribute('aria-label', active ? 'Exit fullscreen' : 'View video fullscreen');
+        button.title = active ? 'Exit fullscreen (Esc)' : 'View fullscreen';
+      };
+
+      button.addEventListener('click', async () => {
+        try {
+          if (isFullscreen()) {
+            if (document.exitFullscreen) await document.exitFullscreen();
+            else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            return;
+          }
+
+          // Prefer fullscreen on the whole modal so the embedded player fills the screen.
+          const enter = modal.requestFullscreen || modal.webkitRequestFullscreen;
+          if (enter) {
+            const result = enter.call(modal);
+            if (result && typeof result.then === 'function') await result;
+          } else {
+            // Some browsers only expose fullscreen on the embedded frame.
+            const frameEnter = frame.requestFullscreen || frame.webkitRequestFullscreen;
+            if (frameEnter) {
+              const result = frameEnter.call(frame);
+              if (result && typeof result.then === 'function') await result;
+            } else {
+              button.title = 'Use the fullscreen control inside the Google Drive player';
+            }
+          }
+        } catch (error) {
+          // Do not redirect away from HOC if fullscreen is blocked by the browser.
+          button.title = 'Use the fullscreen control inside the Google Drive player';
+        }
+        updateButton();
+      });
+
+      document.addEventListener('fullscreenchange', updateButton);
+      document.addEventListener('webkitfullscreenchange', updateButton);
+    })();
+  </script>
 </body>
 </html>
