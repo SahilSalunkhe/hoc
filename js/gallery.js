@@ -211,10 +211,9 @@
         </span>
 
         <span class="meta-ad-caption">
-          <b>${esc(title)}</b>
-          <small>${esc(file.createdLabel || 'HOC CAMPAIGN REPORT')}</small>
-        </span>
-      </button>
+  <b>META ADS PERFORMANCE</b>
+  <small>${esc(file.createdLabel || 'HOC CAMPAIGN REPORT')}</small>
+</span>
     `;
   }
 
